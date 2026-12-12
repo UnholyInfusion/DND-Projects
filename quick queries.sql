@@ -238,6 +238,23 @@ BEGIN
     WHERE id = NEW.id;
 END;
 
+CREATE TRIGGER IF NOT EXISTS trg_auto_tag_monster_update
+AFTER UPDATE OF category_id, challenge_rating ON monsters
+FOR EACH ROW
+BEGIN
+    UPDATE monsters
+    SET
+        eco_role = CASE WHEN eco_role_manual = 1 THEN eco_role
+                        ELSE (SELECT eco_role FROM monster_auto_tags WHERE monster_id = NEW.id) END,
+        tpk_role = CASE WHEN tpk_role_manual = 1 THEN tpk_role
+                        ELSE (SELECT tpk_role FROM monster_auto_tags WHERE monster_id = NEW.id) END,
+        tmkwtd_archetype = CASE WHEN tmkwtd_archetype_manual = 1 THEN tmkwtd_archetype
+                                ELSE (SELECT tmkwtd_archetype FROM monster_auto_tags WHERE monster_id = NEW.id) END,
+        harvest_skill = CASE WHEN harvest_skill_manual = 1 THEN harvest_skill
+                             ELSE (SELECT harvest_skill FROM monster_auto_tags WHERE monster_id = NEW.id) END
+    WHERE id = NEW.id;
+END;
+
 CREATE TRIGGER IF NOT EXISTS trg_auto_tag_monster_stat_block
 AFTER INSERT ON stat_blocks
 FOR EACH ROW
@@ -253,6 +270,40 @@ BEGIN
         harvest_skill = CASE WHEN harvest_skill_manual = 1 THEN harvest_skill
                              ELSE (SELECT harvest_skill FROM monster_auto_tags WHERE monster_id = NEW.monster_id) END
     WHERE id = NEW.monster_id;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_auto_tag_monster_stat_block_update
+AFTER UPDATE ON stat_blocks
+FOR EACH ROW
+BEGIN
+    UPDATE monsters
+    SET
+        eco_role = CASE WHEN eco_role_manual = 1 THEN eco_role
+                        ELSE (SELECT eco_role FROM monster_auto_tags WHERE monster_id = NEW.monster_id) END,
+        tpk_role = CASE WHEN tpk_role_manual = 1 THEN tpk_role
+                        ELSE (SELECT tpk_role FROM monster_auto_tags WHERE monster_id = NEW.monster_id) END,
+        tmkwtd_archetype = CASE WHEN tmkwtd_archetype_manual = 1 THEN tmkwtd_archetype
+                                ELSE (SELECT tmkwtd_archetype FROM monster_auto_tags WHERE monster_id = NEW.monster_id) END,
+        harvest_skill = CASE WHEN harvest_skill_manual = 1 THEN harvest_skill
+                             ELSE (SELECT harvest_skill FROM monster_auto_tags WHERE monster_id = NEW.monster_id) END
+    WHERE id = NEW.monster_id;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_auto_tag_monster_stat_block_delete
+AFTER DELETE ON stat_blocks
+FOR EACH ROW
+BEGIN
+    UPDATE monsters
+    SET
+        eco_role = CASE WHEN eco_role_manual = 1 THEN eco_role
+                        ELSE (SELECT eco_role FROM monster_auto_tags WHERE monster_id = OLD.monster_id) END,
+        tpk_role = CASE WHEN tpk_role_manual = 1 THEN tpk_role
+                        ELSE (SELECT tpk_role FROM monster_auto_tags WHERE monster_id = OLD.monster_id) END,
+        tmkwtd_archetype = CASE WHEN tmkwtd_archetype_manual = 1 THEN tmkwtd_archetype
+                                ELSE (SELECT tmkwtd_archetype FROM monster_auto_tags WHERE monster_id = OLD.monster_id) END,
+        harvest_skill = CASE WHEN harvest_skill_manual = 1 THEN harvest_skill
+                             ELSE (SELECT harvest_skill FROM monster_auto_tags WHERE monster_id = OLD.monster_id) END
+    WHERE id = OLD.monster_id;
 END;
 
 CREATE TRIGGER IF NOT EXISTS trg_auto_tag_monster_speed
@@ -272,7 +323,41 @@ BEGIN
     WHERE id = NEW.monster_id;
 END;
 
--- Backfill tags for monsters that were already present when this schema was updated.
+CREATE TRIGGER IF NOT EXISTS trg_auto_tag_monster_speed_update
+AFTER UPDATE ON monster_speeds
+FOR EACH ROW
+BEGIN
+    UPDATE monsters
+    SET
+        eco_role = CASE WHEN eco_role_manual = 1 THEN eco_role
+                        ELSE (SELECT eco_role FROM monster_auto_tags WHERE monster_id = NEW.monster_id) END,
+        tpk_role = CASE WHEN tpk_role_manual = 1 THEN tpk_role
+                        ELSE (SELECT tpk_role FROM monster_auto_tags WHERE monster_id = NEW.monster_id) END,
+        tmkwtd_archetype = CASE WHEN tmkwtd_archetype_manual = 1 THEN tmkwtd_archetype
+                                ELSE (SELECT tmkwtd_archetype FROM monster_auto_tags WHERE monster_id = NEW.monster_id) END,
+        harvest_skill = CASE WHEN harvest_skill_manual = 1 THEN harvest_skill
+                             ELSE (SELECT harvest_skill FROM monster_auto_tags WHERE monster_id = NEW.monster_id) END
+    WHERE id = NEW.monster_id;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_auto_tag_monster_speed_delete
+AFTER DELETE ON monster_speeds
+FOR EACH ROW
+BEGIN
+    UPDATE monsters
+    SET
+        eco_role = CASE WHEN eco_role_manual = 1 THEN eco_role
+                        ELSE (SELECT eco_role FROM monster_auto_tags WHERE monster_id = OLD.monster_id) END,
+        tpk_role = CASE WHEN tpk_role_manual = 1 THEN tpk_role
+                        ELSE (SELECT tpk_role FROM monster_auto_tags WHERE monster_id = OLD.monster_id) END,
+        tmkwtd_archetype = CASE WHEN tmkwtd_archetype_manual = 1 THEN tmkwtd_archetype
+                                ELSE (SELECT tmkwtd_archetype FROM monster_auto_tags WHERE monster_id = OLD.monster_id) END,
+        harvest_skill = CASE WHEN harvest_skill_manual = 1 THEN harvest_skill
+                             ELSE (SELECT harvest_skill FROM monster_auto_tags WHERE monster_id = OLD.monster_id) END
+    WHERE id = OLD.monster_id;
+END;
+
+-- Run this backfill after correcting stat-block flags on existing monsters.
 UPDATE monsters
 SET
     eco_role = CASE WHEN eco_role_manual = 1 THEN eco_role
@@ -287,8 +372,8 @@ WHERE id IN (SELECT monster_id FROM monster_auto_tags);
 
 --Add Monster
 INSERT INTO monsters (name, category_id, challenge_rating) VALUES (
-    'Cambion',
-    (SELECT id FROM categories WHERE name = 'Fiend'),
+    'Fire Elemental',
+    (SELECT id FROM categories WHERE name = 'Elemental'),
     5
 );
 
@@ -299,9 +384,9 @@ ON CONFLICT(name) DO NOTHING;
 INSERT INTO monster_nations (monster_id, nation_id)
 VALUES (
     (SELECT id FROM monsters
-    WHERE name = 'Cambion'
+    WHERE name = 'Faerie Dragon Youth'
     ORDER BY id DESC LIMIT 1),
-    (SELECT id FROM nations WHERE name = 'Aberrant Empire')
+    (SELECT id FROM nations WHERE name = 'Gilded Scales')
 )
 ON CONFLICT(monster_id, nation_id) DO NOTHING;
 
@@ -315,7 +400,7 @@ JOIN nations AS n ON n.name IN (
 )
 WHERE m.id = (
     SELECT id FROM monsters
-    WHERE name = 'Berserker'
+    WHERE name = 'Druid'
     ORDER BY id DESC
     LIMIT 1
 )
@@ -329,21 +414,21 @@ ON CONFLICT(title) DO NOTHING;
 INSERT INTO monster_sources (monster_id, source_id)
 VALUES (
     (SELECT id FROM monsters
-    WHERE name = 'Cambion'
+    WHERE name = 'Fire Elemental'
     ORDER BY id DESC LIMIT 1),
     (SELECT id FROM sources WHERE title = 'Monster Manual')
 )
 ON CONFLICT(monster_id, source_id) DO NOTHING;
 
 --Add biomes
-INSERT INTO biomes (name) VALUES ('Coastal')
+INSERT INTO biomes (name) VALUES ('Underwater')
 ON CONFLICT(name) DO NOTHING;
 
 --Link Monster to biomeINSERT INTO monster_biomes (monster_id, biome_id)
 INSERT INTO monster_biomes (monster_id, biome_id)
 VALUES (
-    (SELECT id FROM monsters WHERE name = 'Cambion' ORDER BY id DESC LIMIT 1), 
-    (SELECT id FROM biomes WHERE name = 'Urban')
+    (SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1), 
+    (SELECT id FROM biomes WHERE name = 'Desert')
 )
 ON CONFLICT(monster_id, biome_id) DO NOTHING;
 
@@ -352,7 +437,7 @@ INSERT INTO monster_biomes (monster_id, biome_id)
 SELECT m.id, b.id
 FROM monsters AS m
 CROSS JOIN biomes AS b
-WHERE m.name = 'Blob of Annihilation'
+WHERE m.name = 'Empyrean'
   AND b.name = 'Any'
 ON CONFLICT(monster_id, biome_id) DO NOTHING;
 
@@ -368,60 +453,90 @@ BEGIN
 END;
 
 --Add Tags
-INSERT INTO tags (name) VALUES ('Goblinoid')
+INSERT INTO tags (name) VALUES ('Shapechanger')
 ON CONFLICT(name) DO NOTHING;
 
 --Link Monster to tag
 INSERT INTO monster_tags (monster_id, tag_id)
 SELECT
     (SELECT id FROM monsters
-    WHERE name = 'Cambion'
+    WHERE name = 'Faerie Dragon Youth'
     ORDER BY id DESC LIMIT 1),
     id
 FROM tags
-WHERE name IN ('Flyer', 'Stealthy', 'Spellcaster')
+WHERE name IN ('Flyer', 'Spellcaster', 'Stealthy')
 ON CONFLICT(monster_id, tag_id) DO NOTHING;
 
---Add Stat block
+-- Set each flag from the source stat block; omitted flags default to 0.
+-- Replace the example flag values below with values from that monster's stat block.
 INSERT INTO stat_blocks (
     monster_id, size, armor_class, hit_points,
     strength, dexterity, constitution,
-    intelligence, wisdom, charisma
+    intelligence, wisdom, charisma,
+    has_legendary, has_ranged, has_spells, has_stealth
 )
 VALUES (
     (SELECT id FROM monsters
-    WHERE name = 'Cambion'
+    WHERE name = 'Fire Elemental'
     ORDER BY id DESC LIMIT 1),
-    'medium', 19, 105, 18, 18, 16, 14, 12, 16
+    'large', 13, 93, 10, 17, 16, 6, 10, 7,
+    0, 0, 0, 0
 )
 ON CONFLICT(monster_id) DO NOTHING;
 
 --Add Movement speeds
 INSERT INTO monster_speeds (monster_id, movement_type, feet)
 VALUES
-    ((SELECT id FROM monsters WHERE name = 'Cambion' ORDER BY id DESC LIMIT 1), 'Walk', 30),
-    ((SELECT id FROM monsters WHERE name = 'Cambion' ORDER BY id DESC LIMIT 1), 'Fly', 60)
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1), 'Walk', 50)
 ON CONFLICT(monster_id, movement_type) DO NOTHING;
 
 --Add Traits and Actions
 INSERT INTO stat_block_entries (monster_id, entry_type, name, details)
 VALUES
-    ((SELECT id FROM monsters WHERE name = 'Cambion' ORDER BY id DESC LIMIT 1),
-    'skill', 'Deception', '+6'),
-    ((SELECT id FROM monsters WHERE name = 'Cambion' ORDER BY id DESC LIMIT 1),
-    'skill', 'Perception', '+4'),
-    ((SELECT id FROM monsters WHERE name = 'Cambion' ORDER BY id DESC LIMIT 1),
-    'Skill', 'Stealth', '+7'),
-    ((SELECT id FROM monsters WHERE name = 'Cambion' ORDER BY id DESC LIMIT 1),
-    'damage_resistance', 'Cold', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Cambion' ORDER BY id DESC LIMIT 1),
-    'damage_resistance', 'Fire', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Cambion' ORDER BY id DESC LIMIT 1),
-    'damage_resistance', 'Lightning', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Cambion' ORDER BY id DESC LIMIT 1),
-    'damage_resistance', 'Poison', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Cambion' ORDER BY id DESC LIMIT 1),
-    'condition_immunity', 'Poisoned', NULL),;
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'damage_resistance', 'Bludgeoning', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'damage_resistance', 'Piercing', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'damage_resistance', 'Slashing', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'damage_immunity', 'Fire', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'damage_immunity', 'Poison', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'condition_immunity', 'Exhaustion', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'condition_immunity', 'Grappled', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'condition_immunity', 'Paralyzed', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'condition_immunity', 'Petrified', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'condition_immunity', 'Poisoned', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'condition_immunity', 'Prone', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'condition_immunity', 'Restrained', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'condition_immunity', 'Unconscious', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'sense', 'Darkvision', '60 ft.'),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'sense', 'Passive Perception', '10'),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'language', 'Ignan', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'trait', 'Fire Aura', 'At the end of each of the elemental''s turns, each creature in a 10-foot Emination originating from the elemental takes 5 (1d10) Fire damage. Creatures and flammable objects in the Emanation start burning.'),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'trait', 'Fire Form', 'The elemental can move through a space as narrow as 1 inch without expending extra movement to do so, and it can enter a creature''s space and stop there. The first time it enters a creature''s space on a turn, that creature takes 5 (1d10), Fire damage.'),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'trait', 'Illumination', 'The elemental sheds Bright Light in a 30-foot radius and Dim Light for an additional 30 feet.'),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'trait', 'Water Susceptibility', 'The elemental takes 3 (1d6) Cold damage for every 5 feet the elemental moves in water or for every gallon of water splashed on it.'),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'action', 'Multiattack', 'The elemental makes two Burn attacks.'),
+    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    'action', 'Burn', 'Melee Attack Roll: +6, reach 5 ft. Hit: 10 (2d6 + 3) Fire damage. If the target is a creature or a flammable object, it starts burning.');
 
 --Add Images and References
 INSERT INTO monster_images (monster_id, file_path, caption, attribution, license)
