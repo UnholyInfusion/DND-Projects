@@ -372,9 +372,9 @@ WHERE id IN (SELECT monster_id FROM monster_auto_tags);
 
 --Add Monster
 INSERT INTO monsters (name, category_id, challenge_rating) VALUES (
-    'Fire Elemental',
-    (SELECT id FROM categories WHERE name = 'Elemental'),
-    5
+    'Incubus',
+    (SELECT id FROM categories WHERE name = 'Fiend'),
+    4
 );
 
 --Link Monster to nation
@@ -384,9 +384,9 @@ ON CONFLICT(name) DO NOTHING;
 INSERT INTO monster_nations (monster_id, nation_id)
 VALUES (
     (SELECT id FROM monsters
-    WHERE name = 'Faerie Dragon Youth'
+    WHERE name = 'Ice Devil (Devil of Antipathy and Intellectual Arrogance)'
     ORDER BY id DESC LIMIT 1),
-    (SELECT id FROM nations WHERE name = 'Gilded Scales')
+    (SELECT id FROM nations WHERE name = 'Insectoid Horde')
 )
 ON CONFLICT(monster_id, nation_id) DO NOTHING;
 
@@ -400,7 +400,7 @@ JOIN nations AS n ON n.name IN (
 )
 WHERE m.id = (
     SELECT id FROM monsters
-    WHERE name = 'Druid'
+    WHERE name = 'Guard Captain'
     ORDER BY id DESC
     LIMIT 1
 )
@@ -414,7 +414,7 @@ ON CONFLICT(title) DO NOTHING;
 INSERT INTO monster_sources (monster_id, source_id)
 VALUES (
     (SELECT id FROM monsters
-    WHERE name = 'Fire Elemental'
+    WHERE name = 'Incubus'
     ORDER BY id DESC LIMIT 1),
     (SELECT id FROM sources WHERE title = 'Monster Manual')
 )
@@ -424,11 +424,15 @@ ON CONFLICT(monster_id, source_id) DO NOTHING;
 INSERT INTO biomes (name) VALUES ('Underwater')
 ON CONFLICT(name) DO NOTHING;
 
---Link Monster to biomeINSERT INTO monster_biomes (monster_id, biome_id)
+--Link Monster to biome
 INSERT INTO monster_biomes (monster_id, biome_id)
 VALUES (
-    (SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1), 
-    (SELECT id FROM biomes WHERE name = 'Desert')
+    (SELECT id FROM monsters WHERE name = 'Hydra' ORDER BY id DESC LIMIT 1), 
+    (SELECT id FROM biomes WHERE name = 'Coastal')
+),
+(
+    (SELECT id FROM monsters WHERE name = 'Hydra' ORDER BY id DESC LIMIT 1), 
+    (SELECT id FROM biomes WHERE name = 'Swamp')
 )
 ON CONFLICT(monster_id, biome_id) DO NOTHING;
 
@@ -437,7 +441,7 @@ INSERT INTO monster_biomes (monster_id, biome_id)
 SELECT m.id, b.id
 FROM monsters AS m
 CROSS JOIN biomes AS b
-WHERE m.name = 'Empyrean'
+WHERE m.name = 'Imp'
   AND b.name = 'Any'
 ON CONFLICT(monster_id, biome_id) DO NOTHING;
 
@@ -453,14 +457,14 @@ BEGIN
 END;
 
 --Add Tags
-INSERT INTO tags (name) VALUES ('Shapechanger')
+INSERT INTO tags (name) VALUES ('Goblinoid')
 ON CONFLICT(name) DO NOTHING;
 
 --Link Monster to tag
 INSERT INTO monster_tags (monster_id, tag_id)
 SELECT
     (SELECT id FROM monsters
-    WHERE name = 'Faerie Dragon Youth'
+    WHERE name = 'Incubus'
     ORDER BY id DESC LIMIT 1),
     id
 FROM tags
@@ -470,73 +474,61 @@ ON CONFLICT(monster_id, tag_id) DO NOTHING;
 -- Set each flag from the source stat block; omitted flags default to 0.
 -- Replace the example flag values below with values from that monster's stat block.
 INSERT INTO stat_blocks (
-    monster_id, size, armor_class, hit_points,
-    strength, dexterity, constitution,
-    intelligence, wisdom, charisma,
+    monster_id, initiative_bonus, size, armor_class, hit_points,
+    strength, strength_save, dexterity, dexterity_save, constitution, constitution_save,
+    intelligence, intelligence_save, wisdom, wisdom_save, charisma, charisma_save,
     has_legendary, has_ranged, has_spells, has_stealth
 )
 VALUES (
     (SELECT id FROM monsters
-    WHERE name = 'Fire Elemental'
+    WHERE name = 'Incubus'
     ORDER BY id DESC LIMIT 1),
-    'large', 13, 93, 10, 17, 16, 6, 10, 7,
-    0, 0, 0, 0
+    3, 'medium', 15, 66, 8, -1, 17, 3, 13, 1, 15, 2, 12, 1, 20, 5,
+    0, 0, 1, 1
 )
 ON CONFLICT(monster_id) DO NOTHING;
+
 
 --Add Movement speeds
 INSERT INTO monster_speeds (monster_id, movement_type, feet)
 VALUES
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1), 'Walk', 50)
+    ((SELECT id FROM monsters WHERE name = 'Incubus' ORDER BY id DESC LIMIT 1), 'Walk', 30),
+    ((SELECT id FROM monsters WHERE name = 'Incubus' ORDER BY id DESC LIMIT 1), 'Fly', 60)
 ON CONFLICT(monster_id, movement_type) DO NOTHING;
 
 --Add Traits and Actions
 INSERT INTO stat_block_entries (monster_id, entry_type, name, details)
 VALUES
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'damage_resistance', 'Bludgeoning', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'damage_resistance', 'Piercing', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'damage_resistance', 'Slashing', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    ((SELECT id FROM monsters WHERE name = 'Incubus' ORDER BY id DESC LIMIT 1),
+    'skill', 'Deception', '+4'),
+    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
+    'skill', 'Insight', '+3'),
+    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
+    'skill', 'Stealth', '+5'),
+    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
+    'damage_resistance', 'Cold', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
     'damage_immunity', 'Fire', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
     'damage_immunity', 'Poison', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'condition_immunity', 'Exhaustion', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'condition_immunity', 'Grappled', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'condition_immunity', 'Paralyzed', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'condition_immunity', 'Petrified', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
+    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
     'condition_immunity', 'Poisoned', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'condition_immunity', 'Prone', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'condition_immunity', 'Restrained', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'condition_immunity', 'Unconscious', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'sense', 'Darkvision', '60 ft.'),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'sense', 'Passive Perception', '10'),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'language', 'Ignan', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'trait', 'Fire Aura', 'At the end of each of the elemental''s turns, each creature in a 10-foot Emination originating from the elemental takes 5 (1d10) Fire damage. Creatures and flammable objects in the Emanation start burning.'),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'trait', 'Fire Form', 'The elemental can move through a space as narrow as 1 inch without expending extra movement to do so, and it can enter a creature''s space and stop there. The first time it enters a creature''s space on a turn, that creature takes 5 (1d10), Fire damage.'),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'trait', 'Illumination', 'The elemental sheds Bright Light in a 30-foot radius and Dim Light for an additional 30 feet.'),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'trait', 'Water Susceptibility', 'The elemental takes 3 (1d6) Cold damage for every 5 feet the elemental moves in water or for every gallon of water splashed on it.'),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'action', 'Multiattack', 'The elemental makes two Burn attacks.'),
-    ((SELECT id FROM monsters WHERE name = 'Fire Elemental' ORDER BY id DESC LIMIT 1),
-    'action', 'Burn', 'Melee Attack Roll: +6, reach 5 ft. Hit: 10 (2d6 + 3) Fire damage. If the target is a creature or a flammable object, it starts burning.');
+    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
+    'sense', 'Darkvision', '120 ft. (unimpeded by magical Darkness)'),
+    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
+    'sense', 'Passive Perception', '11'),
+    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
+    'language', 'Common', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
+    'language', 'Infernal', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
+    'trait', 'Magic Resistance', 'The imp has Advantage on saving throws against spells and other magical effects.'),
+    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
+    'action', 'Sting', 'Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Piercing damage plus 7 (2d6) Poison damage.'),
+    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
+    'action', 'Invisibility', 'The imp casts Invisibility on itself, requiring no spell components and using Charisma as the spellcasting ability.'),
+    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
+    'action', 'Shape-Shift', 'The imp shape-shifts to resemble a rat (Speed 20 ft.), a raven (20 ft., Fly 60 ft.), or a spider (20 ft., Climb 20 ft.), or it returns to its true form. Its game statistics are the same in each form, except for its Speed. Any equipment it is wearing or carrying isn''t transformed.');
 
 --Add Images and References
 INSERT INTO monster_images (monster_id, file_path, caption, attribution, license)
