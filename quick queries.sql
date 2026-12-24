@@ -372,9 +372,9 @@ WHERE id IN (SELECT monster_id FROM monster_auto_tags);
 
 --Add Monster
 INSERT INTO monsters (name, category_id, challenge_rating) VALUES (
-    'Incubus',
-    (SELECT id FROM categories WHERE name = 'Fiend'),
-    4
+    'Merfolk Wavebender',
+    (SELECT id FROM categories WHERE name = 'Elemental'),
+    6
 );
 
 --Link Monster to nation
@@ -384,9 +384,9 @@ ON CONFLICT(name) DO NOTHING;
 INSERT INTO monster_nations (monster_id, nation_id)
 VALUES (
     (SELECT id FROM monsters
-    WHERE name = 'Ice Devil (Devil of Antipathy and Intellectual Arrogance)'
+    WHERE name = 'Merfolk Wavebender'
     ORDER BY id DESC LIMIT 1),
-    (SELECT id FROM nations WHERE name = 'Insectoid Horde')
+    (SELECT id FROM nations WHERE name = 'Gilded Scales')
 )
 ON CONFLICT(monster_id, nation_id) DO NOTHING;
 
@@ -400,7 +400,7 @@ JOIN nations AS n ON n.name IN (
 )
 WHERE m.id = (
     SELECT id FROM monsters
-    WHERE name = 'Guard Captain'
+    WHERE name = 'Archmage'
     ORDER BY id DESC
     LIMIT 1
 )
@@ -414,7 +414,7 @@ ON CONFLICT(title) DO NOTHING;
 INSERT INTO monster_sources (monster_id, source_id)
 VALUES (
     (SELECT id FROM monsters
-    WHERE name = 'Incubus'
+    WHERE name = 'Merfolk Wavebender'
     ORDER BY id DESC LIMIT 1),
     (SELECT id FROM sources WHERE title = 'Monster Manual')
 )
@@ -427,12 +427,12 @@ ON CONFLICT(name) DO NOTHING;
 --Link Monster to biome
 INSERT INTO monster_biomes (monster_id, biome_id)
 VALUES (
-    (SELECT id FROM monsters WHERE name = 'Hydra' ORDER BY id DESC LIMIT 1), 
+    (SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1), 
     (SELECT id FROM biomes WHERE name = 'Coastal')
 ),
 (
-    (SELECT id FROM monsters WHERE name = 'Hydra' ORDER BY id DESC LIMIT 1), 
-    (SELECT id FROM biomes WHERE name = 'Swamp')
+    (SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1), 
+    (SELECT id FROM biomes WHERE name = 'Underwater')
 )
 ON CONFLICT(monster_id, biome_id) DO NOTHING;
 
@@ -441,7 +441,7 @@ INSERT INTO monster_biomes (monster_id, biome_id)
 SELECT m.id, b.id
 FROM monsters AS m
 CROSS JOIN biomes AS b
-WHERE m.name = 'Imp'
+WHERE m.name = 'Archmage'
   AND b.name = 'Any'
 ON CONFLICT(monster_id, biome_id) DO NOTHING;
 
@@ -457,18 +457,18 @@ BEGIN
 END;
 
 --Add Tags
-INSERT INTO tags (name) VALUES ('Goblinoid')
+INSERT INTO tags (name) VALUES ('Shapeshifter')
 ON CONFLICT(name) DO NOTHING;
 
 --Link Monster to tag
 INSERT INTO monster_tags (monster_id, tag_id)
 SELECT
     (SELECT id FROM monsters
-    WHERE name = 'Incubus'
+    WHERE name = 'Merfolk Wavebender'
     ORDER BY id DESC LIMIT 1),
     id
 FROM tags
-WHERE name IN ('Flyer', 'Spellcaster', 'Stealthy')
+WHERE name IN ('Aquatic', 'Spellcaster', 'Stealthy')
 ON CONFLICT(monster_id, tag_id) DO NOTHING;
 
 -- Set each flag from the source stat block; omitted flags default to 0.
@@ -481,10 +481,10 @@ INSERT INTO stat_blocks (
 )
 VALUES (
     (SELECT id FROM monsters
-    WHERE name = 'Incubus'
+    WHERE name = 'Merfolk Wavebender'
     ORDER BY id DESC LIMIT 1),
-    3, 'medium', 15, 66, 8, -1, 17, 3, 13, 1, 15, 2, 12, 1, 20, 5,
-    0, 0, 1, 1
+    4, 'medium', 14, 97, 10, 0, 18, 7, 14, 5, 13, 1, 19, 7, 15, 5,
+    0, 1, 1, 0
 )
 ON CONFLICT(monster_id) DO NOTHING;
 
@@ -492,43 +492,33 @@ ON CONFLICT(monster_id) DO NOTHING;
 --Add Movement speeds
 INSERT INTO monster_speeds (monster_id, movement_type, feet)
 VALUES
-    ((SELECT id FROM monsters WHERE name = 'Incubus' ORDER BY id DESC LIMIT 1), 'Walk', 30),
-    ((SELECT id FROM monsters WHERE name = 'Incubus' ORDER BY id DESC LIMIT 1), 'Fly', 60)
+    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1), 'Walk', 10),
+    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1), 'Swim', 40)
 ON CONFLICT(monster_id, movement_type) DO NOTHING;
 
 --Add Traits and Actions
 INSERT INTO stat_block_entries (monster_id, entry_type, name, details)
 VALUES
-    ((SELECT id FROM monsters WHERE name = 'Incubus' ORDER BY id DESC LIMIT 1),
-    'skill', 'Deception', '+4'),
-    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
-    'skill', 'Insight', '+3'),
-    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
-    'skill', 'Stealth', '+5'),
-    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
+    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
+    'skills', 'Perception', '7'),
+    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
     'damage_resistance', 'Cold', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
-    'damage_immunity', 'Fire', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
-    'damage_immunity', 'Poison', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
-    'condition_immunity', 'Poisoned', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
-    'sense', 'Darkvision', '120 ft. (unimpeded by magical Darkness)'),
-    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
-    'sense', 'Passive Perception', '11'),
-    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
+    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
+    'sense', 'Passive Perception', '17'),
+    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
     'language', 'Common', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
-    'language', 'Infernal', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
-    'trait', 'Magic Resistance', 'The imp has Advantage on saving throws against spells and other magical effects.'),
-    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
-    'action', 'Sting', 'Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Piercing damage plus 7 (2d6) Poison damage.'),
-    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
-    'action', 'Invisibility', 'The imp casts Invisibility on itself, requiring no spell components and using Charisma as the spellcasting ability.'),
-    ((SELECT id FROM monsters WHERE name = 'Imp' ORDER BY id DESC LIMIT 1),
-    'action', 'Shape-Shift', 'The imp shape-shifts to resemble a rat (Speed 20 ft.), a raven (20 ft., Fly 60 ft.), or a spider (20 ft., Climb 20 ft.), or it returns to its true form. Its game statistics are the same in each form, except for its Speed. Any equipment it is wearing or carrying isn''t transformed.');
+    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
+    'language', 'Aquan', NULL),
+    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
+    'trait', 'Amphibious', 'The merfolk can breathe air and water.'),
+    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
+    'action', 'Multiattack', 'The merfolk makes two Aquatic Burst attacks.'),
+    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
+    'action', 'Aquatic Burst', 'Melee or Ranged Attack Roll: +7, reach 5 ft. or range 60 ft. Hit: 20 (3d10 + 4) Cold damage. If the target is a Large or smaller creature, it has the Prone condition.'),
+    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
+    'action', 'Spellcasting', 'The merfolk casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 15): At Will: Elementalism, Light 1/Day Each: Control Water, Create or Destroy Water.'),
+    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
+    'reaction', 'Watery Rebuke', 'Trigger: An enemy the merfolk can see enters a space within 5 feet of the merfolk. Response Strength Saving Throw: DC 15, the triggering enemy. Failure: 14 (4d6) );
 
 --Add Images and References
 INSERT INTO monster_images (monster_id, file_path, caption, attribution, license)
