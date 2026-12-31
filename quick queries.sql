@@ -372,9 +372,9 @@ WHERE id IN (SELECT monster_id FROM monster_auto_tags);
 
 --Add Monster
 INSERT INTO monsters (name, category_id, challenge_rating) VALUES (
-    'Merfolk Wavebender',
-    (SELECT id FROM categories WHERE name = 'Elemental'),
-    6
+    'Jackal',
+    (SELECT id FROM categories WHERE name = 'Beast'),
+    0
 );
 
 --Link Monster to nation
@@ -384,9 +384,9 @@ ON CONFLICT(name) DO NOTHING;
 INSERT INTO monster_nations (monster_id, nation_id)
 VALUES (
     (SELECT id FROM monsters
-    WHERE name = 'Merfolk Wavebender'
+    WHERE name = 'Jackal'
     ORDER BY id DESC LIMIT 1),
-    (SELECT id FROM nations WHERE name = 'Gilded Scales')
+    (SELECT id FROM nations WHERE name = 'Beast Commune')
 )
 ON CONFLICT(monster_id, nation_id) DO NOTHING;
 
@@ -400,7 +400,7 @@ JOIN nations AS n ON n.name IN (
 )
 WHERE m.id = (
     SELECT id FROM monsters
-    WHERE name = 'Archmage'
+    WHERE name = 'Archpriest'
     ORDER BY id DESC
     LIMIT 1
 )
@@ -414,7 +414,7 @@ ON CONFLICT(title) DO NOTHING;
 INSERT INTO monster_sources (monster_id, source_id)
 VALUES (
     (SELECT id FROM monsters
-    WHERE name = 'Merfolk Wavebender'
+    WHERE name = 'Jackal'
     ORDER BY id DESC LIMIT 1),
     (SELECT id FROM sources WHERE title = 'Monster Manual')
 )
@@ -427,12 +427,12 @@ ON CONFLICT(name) DO NOTHING;
 --Link Monster to biome
 INSERT INTO monster_biomes (monster_id, biome_id)
 VALUES (
-    (SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1), 
-    (SELECT id FROM biomes WHERE name = 'Coastal')
+    (SELECT id FROM monsters WHERE name = 'Jackal' ORDER BY id DESC LIMIT 1), 
+    (SELECT id FROM biomes WHERE name = 'Desert')
 ),
 (
-    (SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1), 
-    (SELECT id FROM biomes WHERE name = 'Underwater')
+    (SELECT id FROM monsters WHERE name = 'Jackal' ORDER BY id DESC LIMIT 1), 
+    (SELECT id FROM biomes WHERE name = 'Grassland')
 )
 ON CONFLICT(monster_id, biome_id) DO NOTHING;
 
@@ -441,7 +441,7 @@ INSERT INTO monster_biomes (monster_id, biome_id)
 SELECT m.id, b.id
 FROM monsters AS m
 CROSS JOIN biomes AS b
-WHERE m.name = 'Archmage'
+WHERE m.name = 'Archpriest'
   AND b.name = 'Any'
 ON CONFLICT(monster_id, biome_id) DO NOTHING;
 
@@ -457,18 +457,18 @@ BEGIN
 END;
 
 --Add Tags
-INSERT INTO tags (name) VALUES ('Shapeshifter')
+INSERT INTO tags (name) VALUES ('Dinosaur')
 ON CONFLICT(name) DO NOTHING;
 
 --Link Monster to tag
 INSERT INTO monster_tags (monster_id, tag_id)
 SELECT
     (SELECT id FROM monsters
-    WHERE name = 'Merfolk Wavebender'
+    WHERE name = 'Jackal'
     ORDER BY id DESC LIMIT 1),
     id
 FROM tags
-WHERE name IN ('Aquatic', 'Spellcaster', 'Stealthy')
+WHERE name IN ('Stealthy')
 ON CONFLICT(monster_id, tag_id) DO NOTHING;
 
 -- Set each flag from the source stat block; omitted flags default to 0.
@@ -481,10 +481,10 @@ INSERT INTO stat_blocks (
 )
 VALUES (
     (SELECT id FROM monsters
-    WHERE name = 'Merfolk Wavebender'
+    WHERE name = 'Jackal'
     ORDER BY id DESC LIMIT 1),
-    4, 'medium', 14, 97, 10, 0, 18, 7, 14, 5, 13, 1, 19, 7, 15, 5,
-    0, 1, 1, 0
+    2, 'small', 12, 3, 8, -1, 15, 2, 11, 0, 3, -4, 12, 1, 6, -2,
+    0, 0, 0, 1
 )
 ON CONFLICT(monster_id) DO NOTHING;
 
@@ -492,33 +492,22 @@ ON CONFLICT(monster_id) DO NOTHING;
 --Add Movement speeds
 INSERT INTO monster_speeds (monster_id, movement_type, feet)
 VALUES
-    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1), 'Walk', 10),
-    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1), 'Swim', 40)
+    ((SELECT id FROM monsters WHERE name = 'Jackal' ORDER BY id DESC LIMIT 1), 'Walk', 40)
 ON CONFLICT(monster_id, movement_type) DO NOTHING;
 
 --Add Traits and Actions
 INSERT INTO stat_block_entries (monster_id, entry_type, name, details)
 VALUES
-    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
-    'skills', 'Perception', '7'),
-    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
-    'damage_resistance', 'Cold', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
-    'sense', 'Passive Perception', '17'),
-    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
-    'language', 'Common', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
-    'language', 'Aquan', NULL),
-    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
-    'trait', 'Amphibious', 'The merfolk can breathe air and water.'),
-    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
-    'action', 'Multiattack', 'The merfolk makes two Aquatic Burst attacks.'),
-    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
-    'action', 'Aquatic Burst', 'Melee or Ranged Attack Roll: +7, reach 5 ft. or range 60 ft. Hit: 20 (3d10 + 4) Cold damage. If the target is a Large or smaller creature, it has the Prone condition.'),
-    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
-    'action', 'Spellcasting', 'The merfolk casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 15): At Will: Elementalism, Light 1/Day Each: Control Water, Create or Destroy Water.'),
-    ((SELECT id FROM monsters WHERE name = 'Merfolk Wavebender' ORDER BY id DESC LIMIT 1),
-    'reaction', 'Watery Rebuke', 'Trigger: An enemy the merfolk can see enters a space within 5 feet of the merfolk. Response Strength Saving Throw: DC 15, the triggering enemy. Failure: 14 (4d6) );
+    ((SELECT id FROM monsters WHERE name = 'Jackal' ORDER BY id DESC LIMIT 1),
+    'skill', 'Perception', '+5'),
+    ((SELECT id FROM monsters WHERE name = 'Jackal' ORDER BY id DESC LIMIT 1),
+    'skill', 'Stealth', '+4'),
+    ((SELECT id FROM monsters WHERE name = 'Jackal' ORDER BY id DESC LIMIT 1),
+    'sense', 'Darkvision', '90 ft.'),
+    ((SELECT id FROM monsters WHERE name = 'Jackal' ORDER BY id DESC LIMIT 1),
+    'sense', 'Passive Perception', '15'),
+    ((SELECT id FROM monsters WHERE name = 'Jackal' ORDER BY id DESC LIMIT 1),
+    'action', 'Bite', 'Melee Attack Roll: +1, reach 5 ft. Hit: 1 (1d4 – 1) Piercing damage.');
 
 --Add Images and References
 INSERT INTO monster_images (monster_id, file_path, caption, attribution, license)
@@ -627,3 +616,9 @@ DELETE FROM tags
 WHERE name = 'spellcaster';
 
 COMMIT;
+
+SELECT m.name AS monster_name, e.name AS action_name, e.details
+FROM monsters AS m
+JOIN stat_block_entries AS e ON e.monster_id = m.id
+WHERE e.entry_type = 'action'
+  AND e.details LIKE '%poison%';
